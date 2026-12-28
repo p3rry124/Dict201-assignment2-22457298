@@ -1,0 +1,73 @@
+<?php
+declare(strict_types=1);
+require_once 'Network.php';
+require_once 'PaymentMethod.php';
+
+class MobileMoney implements PaymentMethod
+{
+    public function __construct(
+        private Network $network,
+        private string $phone
+    ) {
+        if (!preg_match('/^0\d{9}$/', $phone)) {
+            throw new InvalidArgumentException("Phone number must be 10 digits starting with 0.");
+        }
+    }
+
+    public function getName(): string
+    {
+        return "Mobile Money (" . $this->network->value . " " . $this->phone . ")";
+    }
+
+    public function getFee(float $amount): float
+    {
+        return $amount * 0.01;
+    }
+}
+
+class CardPayment implements PaymentMethod
+{
+    public function __construct(private string $cardNumber)
+    {
+    }
+
+    public function getName(): string
+    {
+        return "Card (**** " . substr($this->cardNumber, -4) . ")";
+    }
+
+    public function getFee(float $amount): float
+    {
+        return $amount * 0.025;
+    }
+}
+
+class CashPayment implements PaymentMethod
+{
+    public function getName(): string
+    {
+        return "Cash";
+    }
+
+    public function getFee(float $amount): float
+    {
+        return 0.0;
+    }
+}
+
+class BankTransfer implements PaymentMethod
+{
+    public function __construct(private string $bankName)
+    {
+    }
+
+    public function getName(): string
+    {
+        return "Bank Transfer (" . $this->bankName . ")";
+    }
+
+    public function getFee(float $amount): float
+    {
+        return 3.50;
+    }
+}
